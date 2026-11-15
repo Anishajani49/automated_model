@@ -26,12 +26,12 @@ SAMPLE_FEED_FILE = None
 # The program's memory (steps 7 and 8). One file, created automatically.
 DATABASE_FILE = "data/seen.db"
 
-# Steps 9 and 10 (demo): our 10 companies and where their files go.
+# Steps 9 and 10 (demo): the Nifty 50 companies and where their files go.
 WATCHLIST_FILE = "watchlist.csv"
 DOWNLOAD_FOLDER = "data/filings"
 PAUSE_BETWEEN_DOWNLOADS_SECONDS = 2
 
-# On the very first run, also download today's filings for our 10 companies
+# On the very first run, also download today's filings for our companies
 # (instead of only recording them). Handy for a demo. Other companies are
 # always just recorded.
 BACKFILL_ON_FIRST_RUN = True

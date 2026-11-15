@@ -44,7 +44,7 @@ def fake_nse(monkeypatch):
 def test_backfill_downloads_todays_hindalco_filings_once(capsys, fake_nse, tmp_path):
     runner.main(max_cycles=2, wait_seconds=0)
     printed = capsys.readouterr().out
-    assert "First run: recorded 136 filings (2 from our 10 companies)" in printed
+    assert "First run: recorded 136 filings (2 from our 50 companies)" in printed
     assert printed.count("NEW: HINDALCO") == 2
     assert "New since last check: 0" in printed
     assert sorted(os.listdir(tmp_path / "filings" / "HINDALCO")) == [

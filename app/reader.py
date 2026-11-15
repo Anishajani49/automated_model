@@ -35,7 +35,7 @@ class Filing:
     # Kept for audits: the item exactly as NSE sent it
     raw_xml: str = ""
     # Filled in by step 8 (app/memory.py):
-    symbol: Optional[str] = None           # set if it is one of our 10 companies
+    symbol: Optional[str] = None           # set if it is one of our watched companies
     status: str = ""
 
 

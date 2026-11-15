@@ -1,6 +1,7 @@
-"""Step 9 (demo version): is this filing from one of our 10 companies?
+"""Step 9 (demo version): is this filing from one of the Nifty 50 companies?
 
-The list lives in watchlist.csv (symbol, company_name). A filing counts if its
+The list lives in watchlist.csv (symbol, company_name), made from NSE Indices'
+official Nifty 50 file (samples/nifty50_official.csv, downloaded 15 Nov 2026). A filing counts if its
 company name matches, ignoring capitals, dots, commas and extra spaces, and
 treating "Ltd" the same as "Limited". NSE writes names both ways, e.g.
 "Hindalco Industries Limited" and "HINDALCO INDUSTRIES LIMITED".
@@ -11,10 +12,15 @@ HINDALCOIND_ but its symbol is HINDALCO.
 
 import csv
 import re
+import unicodedata
 
 
 def normalise(name: str) -> str:
-    name = name.lower().replace(".", " ").replace(",", " ")
+    # "Nestlé" -> "Nestle": drop accents
+    name = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
+    name = name.lower().replace("&", " and ")
+    # dots, commas and apostrophes don't matter: "Dr. Reddy's" -> "dr reddys"
+    name = re.sub(r"[.,'\u2019]", " ", name).replace(" s ", "s ")
     name = re.sub(r"\s+", " ", name).strip()
     name = re.sub(r"\bltd$", "limited", name)
     return name
