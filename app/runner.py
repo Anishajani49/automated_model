@@ -8,7 +8,7 @@ import time
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from app import fetcher
+from app import fetcher, reader
 from app.config import CHECK_EVERY_MINUTES
 
 INDIA = ZoneInfo("Asia/Kolkata")
@@ -22,7 +22,9 @@ def run_one_check():
     print(f"[{now_in_india()}] Checking the NSE feed...")
     content = fetcher.fetch_feed()                      # step 2
     print(f"[{now_in_india()}] Got the feed: {len(content):,} bytes.")
-    # Steps 3 to 10 will be added here, one at a time.
+    filings = reader.read_filings(content)              # step 3
+    print(f"[{now_in_india()}] {reader.describe(filings)}")
+    # Steps 4 to 10 will be added here, one at a time.
 
 
 def main(max_cycles=None, wait_seconds=None):
