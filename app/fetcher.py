@@ -1,6 +1,10 @@
-"""Step 2: ask NSE for the list. Downloads the feed and checks it looks right."""
+"""Step 2: ask NSE for the list. Downloads the feed and checks it looks right.
 
-import requests
+We use httpx with HTTP/2 and our real name. On 15 Nov 2026 NSE answered this
+in about 0.1s, while the older `requests` library got no answer at all.
+"""
+
+import httpx
 
 from app import config
 
@@ -14,7 +18,16 @@ def looks_like_a_feed(content: bytes) -> bool:
     return b"<rss" in start or b"<?xml" in start
 
 
-def fetch_feed(session=None) -> bytes:
+def make_client() -> httpx.Client:
+    """A connection to NSE with our honest name and our two time limits."""
+    return httpx.Client(
+        http2=True,
+        headers={"User-Agent": config.USER_AGENT},
+        timeout=httpx.Timeout(config.READ_TIMEOUT_SECONDS, connect=config.CONNECT_TIMEOUT_SECONDS),
+    )
+
+
+def fetch_feed(client=None) -> bytes:
     """Return the feed as raw bytes, or raise FetchError."""
 
     # Testing mode: read a saved file instead of going to NSE.
@@ -22,40 +35,38 @@ def fetch_feed(session=None) -> bytes:
         with open(config.SAMPLE_FEED_FILE, "rb") as file:
             content = file.read()
         if not looks_like_a_feed(content):
-            raise FetchError("The sample file is not a feed.")
+            raise FetchError("The sample file is not a feed")
         return content
 
-    session = session or requests.Session()
+    own_client = client is None
+    client = client or make_client()
     try:
-        response = session.get(
-            config.FEED_URL,
-            headers={"User-Agent": config.USER_AGENT},
-            timeout=(config.CONNECT_TIMEOUT_SECONDS, config.READ_TIMEOUT_SECONDS),
-        )
-    except requests.ConnectTimeout as error:
+        response = client.get(config.FEED_URL)
+    except httpx.ConnectTimeout as error:
         raise FetchError(
             f"CONNECT TIMEOUT: NSE did not pick up within {config.CONNECT_TIMEOUT_SECONDS}s. "
-            "Usually an internet or NSE outage."
+            "Usually an internet or NSE outage"
         ) from error
-    except requests.ReadTimeout as error:
+    except httpx.ReadTimeout as error:
         raise FetchError(
             f"READ TIMEOUT: NSE picked up but sent nothing for {config.READ_TIMEOUT_SECONDS}s. "
-            "This is the pattern seen when NSE ignores non-browser programs."
+            "This is the pattern seen when NSE ignores non-browser programs"
         ) from error
-    except requests.ConnectionError as error:
-        if "reset" in str(error).lower() or "aborted" in str(error).lower():
-            raise FetchError(
-                "CONNECTION CLOSED: NSE hung up on us. "
-                "This is the other pattern seen when NSE blocks non-browser programs."
-            ) from error
+    except (httpx.RemoteProtocolError, httpx.ReadError) as error:
+        raise FetchError(
+            "CONNECTION CLOSED: NSE hung up on us. "
+            "This is the other pattern seen when NSE blocks non-browser programs"
+        ) from error
+    except httpx.HTTPError as error:
         raise FetchError(f"Could not reach NSE: {error}") from error
-    except requests.RequestException as error:
-        raise FetchError(f"Could not reach NSE: {error}") from error
+    finally:
+        if own_client:
+            client.close()
 
     if response.status_code != 200:
-        raise FetchError(f"NSE answered with code {response.status_code}, not 200.")
+        raise FetchError(f"NSE answered with code {response.status_code}, not 200")
 
     if not looks_like_a_feed(response.content):
-        raise FetchError("NSE sent something that is not a feed, maybe an error page.")
+        raise FetchError("NSE sent something that is not a feed, maybe an error page")
 
     return response.content

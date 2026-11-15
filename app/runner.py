@@ -36,7 +36,7 @@ def main(max_cycles=None, wait_seconds=None):
             try:
                 run_one_check()
             except Exception as error:
-                print(f"[{now_in_india()}] This check failed: {error}. Will try again next time.")
+                print(f"[{now_in_india()}] This check failed: {str(error).rstrip('.')}. Will try again next time.")
 
             cycles += 1
             if max_cycles is not None and cycles >= max_cycles:
