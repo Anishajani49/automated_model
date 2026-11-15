@@ -1,0 +1,47 @@
+"""Step 1: the runner. It wakes up every few minutes and runs one check.
+
+Run it with:  python -m app.runner
+Stop it with: Ctrl+C
+"""
+
+import time
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+from app.config import CHECK_EVERY_MINUTES
+
+INDIA = ZoneInfo("Asia/Kolkata")
+
+
+def now_in_india():
+    return datetime.now(INDIA).strftime("%d-%b-%Y %H:%M:%S")
+
+
+def run_one_check():
+    # Steps 2 to 10 will be added here, one at a time.
+    print(f"[{now_in_india()}] Checking the NSE feed...")
+
+
+def main(max_cycles=None, wait_seconds=None):
+    if wait_seconds is None:
+        wait_seconds = CHECK_EVERY_MINUTES * 60
+
+    print(f"Started. Checking every {CHECK_EVERY_MINUTES} minutes. Press Ctrl+C to stop.")
+    cycles = 0
+    try:
+        while True:
+            try:
+                run_one_check()
+            except Exception as error:
+                print(f"[{now_in_india()}] This check failed: {error}. Will try again next time.")
+
+            cycles += 1
+            if max_cycles is not None and cycles >= max_cycles:
+                break
+            time.sleep(wait_seconds)
+    except KeyboardInterrupt:
+        print("\nStopped by you. Goodbye.")
+
+
+if __name__ == "__main__":
+    main()
