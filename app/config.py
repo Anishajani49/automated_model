@@ -22,3 +22,6 @@ READ_TIMEOUT_SECONDS = 30
 # Testing without the internet: set this to a saved feed file, for example
 # "samples/announcements_sample.xml". Leave it as None to use the real feed.
 SAMPLE_FEED_FILE = None
+
+# The program's memory (steps 7 and 8). One file, created automatically.
+DATABASE_FILE = "data/seen.db"

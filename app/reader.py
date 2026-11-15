@@ -32,6 +32,8 @@ class Filing:
     time_problem: str = ""                 # "", "time unknown" or "time in the future"
     # Filled in by step 6 (app/ids.py):
     id: str = ""                           # a name for this filing that never repeats
+    # Kept for audits: the item exactly as NSE sent it
+    raw_xml: str = ""
 
 
 def link_type_of(link: str) -> str:
@@ -59,7 +61,9 @@ def read_one(item):
 
     link = (item.findtext("link") or "").strip()
     summary, subject = split_description(item.findtext("description") or "")
-    return Filing(company, link, link_type_of(link), subject, summary, time_text)
+    filing = Filing(company, link, link_type_of(link), subject, summary, time_text)
+    filing.raw_xml = ET.tostring(item, encoding="unicode")
+    return filing
 
 
 def read_filings(content: bytes, log=print):

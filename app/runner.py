@@ -8,7 +8,8 @@ import time
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from app import clock, fetcher, ids, reader
+from app import clock, config, fetcher, ids, reader
+from app.memory import Memory
 from app.config import CHECK_EVERY_MINUTES
 
 INDIA = ZoneInfo("Asia/Kolkata")
@@ -32,7 +33,15 @@ def run_one_check():
               f"{max(times):%d-%b-%Y %H:%M:%S %z}. Time problems: {problems}.")
     filings = ids.assign_ids(filings)                    # step 6
     print(f"[{now_in_india()}] Gave IDs to {len(filings)} filings.")
-    # Steps 7 to 10 will be added here, one at a time.
+    with Memory(config.DATABASE_FILE) as memory:          # steps 7 and 8
+        saved, status = memory.save_new(filings)
+        if status == "baseline":
+            print(f"[{now_in_india()}] First run: recorded {len(saved)} filings as a baseline. "
+                  "These will not be alerted.")
+        else:
+            print(f"[{now_in_india()}] New since last check: {len(saved)}. "
+                  f"Waiting to be handled: {len(memory.pending())}.")
+    # Steps 9 and 10 will be added here.
 
 
 def main(max_cycles=None, wait_seconds=None):
