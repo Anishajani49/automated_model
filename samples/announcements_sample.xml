@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- MADE-UP SAMPLE for testing. Shaped like NSE's announcements feed, as described
+     by a developer who tested it on 10 Nov 2026. Replace with a real saved copy
+     once you have run the fetcher on your own computer. -->
+<rss version="2.0">
+  <channel>
+    <title>NSE Online Announcements</title>
+    <link>https://www.nseindia.com</link>
+    <description>Corporate announcements</description>
+    <ttl>5</ttl>
+    <item>
+      <title>Kalyan Jewellers India Limited</title>
+      <link>https://nsearchives.nseindia.com/corporate/KALYANKJIL_10112026173732_PR.pdf</link>
+      <description>Press Release</description>
+      <pubDate>10-Nov-2026 17:37:48</pubDate>
+    </item>
+    <item>
+      <title>Websol Energy System Limited</title>
+      <link>https://nsearchives.nseindia.com/corporate/WEBELSOLAR_10112026173544_Reg_30_Transcript.pdf</link>
+      <description>Analysts/Institutional Investor Meet/Con. Call Updates</description>
+      <pubDate>10-Nov-2026 17:35:58</pubDate>
+    </item>
+    <item>
+      <title>Quadrant Future Tek Limited</title>
+      <link>https://nsearchives.nseindia.com/corporate/QUADRANT_10112026173318_OutcomeOfBMNov2026ocr.pdf</link>
+      <description>Outcome of Board Meeting</description>
+      <pubDate>10-Nov-2026 17:35:01</pubDate>
+    </item>
+  </channel>
+</rss>

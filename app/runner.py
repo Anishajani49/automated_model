@@ -8,6 +8,7 @@ import time
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+from app import fetcher
 from app.config import CHECK_EVERY_MINUTES
 
 INDIA = ZoneInfo("Asia/Kolkata")
@@ -18,8 +19,10 @@ def now_in_india():
 
 
 def run_one_check():
-    # Steps 2 to 10 will be added here, one at a time.
     print(f"[{now_in_india()}] Checking the NSE feed...")
+    content = fetcher.fetch_feed()                      # step 2
+    print(f"[{now_in_india()}] Got the feed: {len(content):,} bytes.")
+    # Steps 3 to 10 will be added here, one at a time.
 
 
 def main(max_cycles=None, wait_seconds=None):

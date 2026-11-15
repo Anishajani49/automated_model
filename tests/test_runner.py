@@ -1,4 +1,11 @@
-from app import runner
+import pytest
+
+from app import config, runner
+
+
+@pytest.fixture(autouse=True)
+def use_sample_feed(monkeypatch):
+    monkeypatch.setattr(config, "SAMPLE_FEED_FILE", "samples/announcements_sample.xml")
 
 
 def test_runner_does_three_checks(capsys):
