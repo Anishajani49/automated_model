@@ -6,8 +6,11 @@ CHECK_EVERY_MINUTES = 15
 # NSE's official announcements feed.
 FEED_URL = "https://nsearchives.nseindia.com/content/RSS/Online_announcements.xml"
 
-# How we introduce ourselves to NSE. Put your real company name and email here.
-USER_AGENT = "NSEAlertPilot/0.1 (contact: your-email@example.com)"
+# How we introduce ourselves to NSE: our program's real name, not a browser.
+# Do NOT add an email or web link: on 15 Nov 2026 NSE's firewall rejected
+# user agents containing either (RemoteProtocolError / StreamReset).
+# Our contact details go in the permission email to NSE instead.
+USER_AGENT = "NSEAlertPilot/0.1"
 
 # Two time limits, in seconds.
 # CONNECT: how long to wait for NSE to pick up at all.

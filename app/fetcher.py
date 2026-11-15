@@ -45,17 +45,20 @@ def fetch_feed(client=None) -> bytes:
     except httpx.ConnectTimeout as error:
         raise FetchError(
             f"CONNECT TIMEOUT: NSE did not pick up within {config.CONNECT_TIMEOUT_SECONDS}s. "
-            "Usually an internet or NSE outage"
+            "Usually an internet or NSE outage. "
+            f"Details: {error!r}"
         ) from error
     except httpx.ReadTimeout as error:
         raise FetchError(
             f"READ TIMEOUT: NSE picked up but sent nothing for {config.READ_TIMEOUT_SECONDS}s. "
-            "This is the pattern seen when NSE ignores non-browser programs"
+            "This is the pattern seen when NSE ignores non-browser programs. "
+            f"Details: {error!r}"
         ) from error
     except (httpx.RemoteProtocolError, httpx.ReadError) as error:
         raise FetchError(
             "CONNECTION CLOSED: NSE hung up on us. "
-            "This is the other pattern seen when NSE blocks non-browser programs"
+            "Seen when NSE rejects our user agent (for example one with an email or link). "
+            f"Details: {error!r}"
         ) from error
     except httpx.HTTPError as error:
         raise FetchError(f"Could not reach NSE: {error}") from error
