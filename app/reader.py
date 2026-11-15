@@ -34,6 +34,9 @@ class Filing:
     id: str = ""                           # a name for this filing that never repeats
     # Kept for audits: the item exactly as NSE sent it
     raw_xml: str = ""
+    # Filled in by step 8 (app/memory.py):
+    symbol: Optional[str] = None           # set if it is one of our 10 companies
+    status: str = ""
 
 
 def link_type_of(link: str) -> str:

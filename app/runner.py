@@ -8,8 +8,11 @@ import time
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from app import clock, config, fetcher, ids, reader
+import os
+
+from app import clock, config, downloader, fetcher, ids, reader
 from app.memory import Memory
+from app.watchlist import Watchlist
 from app.config import CHECK_EVERY_MINUTES
 
 INDIA = ZoneInfo("Asia/Kolkata")
@@ -33,15 +36,45 @@ def run_one_check():
               f"{max(times):%d-%b-%Y %H:%M:%S %z}. Time problems: {problems}.")
     filings = ids.assign_ids(filings)                    # step 6
     print(f"[{now_in_india()}] Gave IDs to {len(filings)} filings.")
+    watchlist = Watchlist.from_csv(config.WATCHLIST_FILE)  # step 9: our 10 companies
+
     with Memory(config.DATABASE_FILE) as memory:          # steps 7 and 8
-        saved, status = memory.save_new(filings)
-        if status == "baseline":
-            print(f"[{now_in_india()}] First run: recorded {len(saved)} filings as a baseline. "
-                  "These will not be alerted.")
+        saved, first_run = memory.save_new(
+            filings, symbol_for=watchlist.symbol_for,
+            backfill_first_run=config.BACKFILL_ON_FIRST_RUN)
+        ours = sum(1 for f in saved if f.symbol)
+        if first_run:
+            print(f"[{now_in_india()}] First run: recorded {len(saved)} filings "
+                  f"({ours} from our {len(watchlist)} companies).")
         else:
-            print(f"[{now_in_india()}] New since last check: {len(saved)}. "
-                  f"Waiting to be handled: {len(memory.pending())}.")
-    # Steps 9 and 10 will be added here.
+            print(f"[{now_in_india()}] New since last check: {len(saved)} "
+                  f"({ours} from our {len(watchlist)} companies).")
+
+        download_pending(memory)                         # step 10
+
+
+def download_pending(memory):
+    """Step 10: download each waiting filing, print an alert, then mark it done."""
+    pending = memory.pending()
+    if not pending:
+        return
+    with fetcher.make_client() as client:
+        for number, row in enumerate(pending):
+            if number > 0:
+                time.sleep(config.PAUSE_BETWEEN_DOWNLOADS_SECONDS)  # be polite to NSE
+            when = row["time_text"]
+            if not row["link"]:
+                memory.mark_done(row["id"])
+                print(f"[{now_in_india()}] NEW: {row['symbol']} | {row['subject']} | {when} | no file to download")
+                continue
+            folder = os.path.join(config.DOWNLOAD_FOLDER, row["symbol"])
+            try:
+                path = downloader.download(client, row["link"], row["link_type"], folder)
+            except downloader.DownloadError as error:
+                print(f"[{now_in_india()}] Download failed, will retry next check: {error}")
+                continue
+            memory.mark_done(row["id"], path)
+            print(f"[{now_in_india()}] NEW: {row['symbol']} | {row['subject']} | {when} | saved to {path}")
 
 
 def main(max_cycles=None, wait_seconds=None):
