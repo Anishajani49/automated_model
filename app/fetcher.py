@@ -30,8 +30,25 @@ def fetch_feed(session=None) -> bytes:
         response = session.get(
             config.FEED_URL,
             headers={"User-Agent": config.USER_AGENT},
-            timeout=config.TIMEOUT_SECONDS,
+            timeout=(config.CONNECT_TIMEOUT_SECONDS, config.READ_TIMEOUT_SECONDS),
         )
+    except requests.ConnectTimeout as error:
+        raise FetchError(
+            f"CONNECT TIMEOUT: NSE did not pick up within {config.CONNECT_TIMEOUT_SECONDS}s. "
+            "Usually an internet or NSE outage."
+        ) from error
+    except requests.ReadTimeout as error:
+        raise FetchError(
+            f"READ TIMEOUT: NSE picked up but sent nothing for {config.READ_TIMEOUT_SECONDS}s. "
+            "This is the pattern seen when NSE ignores non-browser programs."
+        ) from error
+    except requests.ConnectionError as error:
+        if "reset" in str(error).lower() or "aborted" in str(error).lower():
+            raise FetchError(
+                "CONNECTION CLOSED: NSE hung up on us. "
+                "This is the other pattern seen when NSE blocks non-browser programs."
+            ) from error
+        raise FetchError(f"Could not reach NSE: {error}") from error
     except requests.RequestException as error:
         raise FetchError(f"Could not reach NSE: {error}") from error
 

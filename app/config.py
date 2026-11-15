@@ -9,8 +9,12 @@ FEED_URL = "https://nsearchives.nseindia.com/content/RSS/Online_announcements.xm
 # How we introduce ourselves to NSE. Put your real company name and email here.
 USER_AGENT = "NSEAlertPilot/0.1 (contact: your-email@example.com)"
 
-# Give up if NSE has not answered within this many seconds.
-TIMEOUT_SECONDS = 30
+# Two time limits, in seconds.
+# CONNECT: how long to wait for NSE to pick up at all.
+# READ: once connected, how long to wait for the file to arrive.
+# A normal answer takes well under 1 second, so hitting either limit is a warning sign.
+CONNECT_TIMEOUT_SECONDS = 10
+READ_TIMEOUT_SECONDS = 30
 
 # Testing without the internet: set this to a saved feed file, for example
 # "samples/announcements_sample.xml". Leave it as None to use the real feed.

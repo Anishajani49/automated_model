@@ -53,10 +53,40 @@ def test_error_page_with_code_200_is_caught():
         fetcher.fetch_feed(session)
 
 
-def test_no_answer_is_reported():
-    session = FakeSession(error=requests.Timeout("timed out"))
-    with pytest.raises(fetcher.FetchError, match="Could not reach NSE"):
+def test_two_separate_time_limits_are_sent():
+    seen = {}
+
+    class RecordingSession(FakeSession):
+        def get(self, url, headers, timeout):
+            seen["timeout"] = timeout
+            return FakeResponse(200, SAMPLE)
+
+    fetcher.fetch_feed(RecordingSession())
+    assert seen["timeout"] == (config.CONNECT_TIMEOUT_SECONDS, config.READ_TIMEOUT_SECONDS)
+
+
+def test_nse_never_picks_up():
+    session = FakeSession(error=requests.ConnectTimeout("no answer"))
+    with pytest.raises(fetcher.FetchError, match="CONNECT TIMEOUT"):
         fetcher.fetch_feed(session)
+
+
+def test_nse_picks_up_but_sends_nothing():
+    session = FakeSession(error=requests.ReadTimeout("read timed out"))
+    with pytest.raises(fetcher.FetchError, match="READ TIMEOUT.*non-browser"):
+        fetcher.fetch_feed(session)
+
+
+def test_nse_hangs_up_on_us():
+    error = requests.ConnectionError("Connection aborted. ConnectionResetError: reset by peer")
+    with pytest.raises(fetcher.FetchError, match="CONNECTION CLOSED"):
+        fetcher.fetch_feed(FakeSession(error=error))
+
+
+def test_other_network_problem():
+    error = requests.ConnectionError("Name or service not known")
+    with pytest.raises(fetcher.FetchError, match="Could not reach NSE"):
+        fetcher.fetch_feed(FakeSession(error=error))
 
 
 def test_sample_file_mode(monkeypatch):
