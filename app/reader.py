@@ -7,6 +7,8 @@ filtering is a later step, so nothing is lost before it is stored.
 import xml.etree.ElementTree as ET
 from collections import Counter
 from dataclasses import dataclass
+from datetime import datetime
+from typing import Optional
 from urllib.parse import urlparse
 
 SUBJECT_MARKER = "|SUBJECT:"
@@ -24,7 +26,10 @@ class Filing:
     link_type: str   # "pdf", "xml", "zip", "none" or "other"
     subject: str     # text after |SUBJECT:, e.g. "Press Release"
     summary: str     # the description without the |SUBJECT: part
-    time_text: str   # raw time from NSE, e.g. "15-Nov-2026 18:02:12" (step 5 converts it)
+    time_text: str   # raw time from NSE, e.g. "15-Nov-2026 18:02:12"
+    # Filled in by step 5 (app/clock.py):
+    published: Optional[datetime] = None   # the same time, with India time zone attached
+    time_problem: str = ""                 # "", "time unknown" or "time in the future"
 
 
 def link_type_of(link: str) -> str:
