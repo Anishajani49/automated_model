@@ -30,6 +30,8 @@ class Filing:
     # Filled in by step 5 (app/clock.py):
     published: Optional[datetime] = None   # the same time, with India time zone attached
     time_problem: str = ""                 # "", "time unknown" or "time in the future"
+    # Filled in by step 6 (app/ids.py):
+    id: str = ""                           # a name for this filing that never repeats
 
 
 def link_type_of(link: str) -> str:

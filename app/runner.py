@@ -8,7 +8,7 @@ import time
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from app import clock, fetcher, reader
+from app import clock, fetcher, ids, reader
 from app.config import CHECK_EVERY_MINUTES
 
 INDIA = ZoneInfo("Asia/Kolkata")
@@ -30,7 +30,9 @@ def run_one_check():
     if times:
         print(f"[{now_in_india()}] Times read as India time. Newest filing: "
               f"{max(times):%d-%b-%Y %H:%M:%S %z}. Time problems: {problems}.")
-    # Steps 6 to 10 will be added here, one at a time.
+    filings = ids.assign_ids(filings)                    # step 6
+    print(f"[{now_in_india()}] Gave IDs to {len(filings)} filings.")
+    # Steps 7 to 10 will be added here, one at a time.
 
 
 def main(max_cycles=None, wait_seconds=None):
